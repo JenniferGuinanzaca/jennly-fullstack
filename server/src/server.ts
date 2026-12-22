@@ -1,8 +1,24 @@
 import express from 'express';
 import destinationsRouter from './routes/destinations.js';
+import 'dotenv/config';
+import cors from 'cors';
 
 const app= express();
 const PORT = Number(process.env.PORT) || 3000;
+
+const allowedOrigins = (
+  process.env.CORS_ORIGINS || 'http://localhost:5173'
+).split(',').map(origin => origin.trim());
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Origin not allowed by CORS'));
+    }
+  }
+}));
 
 app.use(express.json());
 
