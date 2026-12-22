@@ -1,5 +1,16 @@
 import { supabase } from "./supabase";
 
+export type Destination = {
+  id: number;
+  destination: string;
+  country: string;
+  category: string;
+  visit_date: string | null;
+  visited: boolean;
+  notes: string | null;
+  user_id: string;
+};
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 async function getAuthHeaders() {
@@ -17,7 +28,7 @@ async function getAuthHeaders() {
   };
 }
 
-export async function getDestinations() {
+export async function getDestinations(): Promise<Destination[]> {
   const headers = await getAuthHeaders();
 
   const response = await fetch(`${API_URL}/destinations`, {

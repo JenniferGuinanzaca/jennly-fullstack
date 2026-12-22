@@ -22,9 +22,9 @@ export type Database = {
           destination: string
           id: number
           notes: string | null
+          user_id: string | null
           visit_date: string | null
           visited: boolean | null
-          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -34,9 +34,9 @@ export type Database = {
           destination: string
           id?: never
           notes?: string | null
+          user_id?: string | null
           visit_date?: string | null
           visited?: boolean | null
-          user_id: string | null
         }
         Update: {
           category?: string
@@ -45,9 +45,121 @@ export type Database = {
           destination?: string
           id?: never
           notes?: string | null
+          user_id?: string | null
           visit_date?: string | null
           visited?: boolean | null
-          user_id: string | null
+        }
+        Relationships: []
+      }
+      expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          description: string
+          expense_date: string
+          id: number
+          trip_id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          description: string
+          expense_date?: string
+          id?: number
+          trip_id: number
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          description?: string
+          expense_date?: string
+          id?: number
+          trip_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_tasks: {
+        Row: {
+          completed: boolean
+          created_at: string
+          due_date: string | null
+          id: number
+          title: string
+          trip_id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          due_date?: string | null
+          id?: number
+          title: string
+          trip_id: number
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          due_date?: string | null
+          id?: number
+          title?: string
+          trip_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_tasks_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trips: {
+        Row: {
+          budget: number
+          created_at: string
+          end_date: string
+          id: number
+          name: string
+          start_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          budget?: number
+          created_at?: string
+          end_date: string
+          id?: number
+          name: string
+          start_date: string
+          user_id: string
+        }
+        Update: {
+          budget?: number
+          created_at?: string
+          end_date?: string
+          id?: number
+          name?: string
+          start_date?: string
+          user_id?: string
         }
         Relationships: []
       }
