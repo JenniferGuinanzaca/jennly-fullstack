@@ -24,6 +24,7 @@ export type Database = {
           notes: string | null
           visit_date: string | null
           visited: boolean | null
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -35,6 +36,7 @@ export type Database = {
           notes?: string | null
           visit_date?: string | null
           visited?: boolean | null
+          user_id: string | null
         }
         Update: {
           category?: string
@@ -45,6 +47,7 @@ export type Database = {
           notes?: string | null
           visit_date?: string | null
           visited?: boolean | null
+          user_id: string | null
         }
         Relationships: []
       }

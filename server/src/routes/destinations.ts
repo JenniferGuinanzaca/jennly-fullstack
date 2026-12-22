@@ -1,9 +1,11 @@
 import { Router } from 'express';
-import { supabase } from '../supabaseClient.js';
+import { requireAuth } from '../auth.js';
 
 const router = Router();
+router.use(requireAuth);
 
 router.get('/', async (req, res) => {
+  const supabase = res.locals.supabase;
   const country = req.query.country;
 
   let query = supabase
@@ -26,6 +28,7 @@ router.get('/', async (req, res) => {
 
 router.get('/:id', async (req, res) => {
   //console.log('GET ONE DESTINATION ROUTE HIT!');
+  const supabase = res.locals.supabase;
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -53,6 +56,7 @@ router.get('/:id', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
+  const supabase = res.locals.supabase;
   if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
     res.status(400).json({
       error: 'Request body must be a JSON object.'
@@ -99,7 +103,8 @@ router.post('/', async (req, res) => {
       category: category.trim(),
       visit_date,
       visited,
-      notes
+      notes,
+      user_id: res.locals.user.id
     })
     .select()
     .single();
@@ -113,6 +118,7 @@ router.post('/', async (req, res) => {
 });
 
 router.put('/:id', async (req, res) => {
+  const supabase = res.locals.supabase;
   if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
     res.status(400).json({
       error: 'Request body must be a JSON object.'
@@ -186,6 +192,7 @@ router.put('/:id', async (req, res) => {
 });
 
 router.delete('/:id', async (req, res) => {
+  const supabase = res.locals.supabase;
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
