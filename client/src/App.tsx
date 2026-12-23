@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import Dashboard from "./components/dashboard";
+import ResetPassword from "./components/resetPassword";
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -49,16 +51,38 @@ export default function App() {
     }
   }
 
+  async function handlePasswordReset() {
+    setMessage("");
+
+    if (!email.trim()) {
+      setMessage("Please enter your email address first.");
+      return;
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setMessage("Password reset email sent! Check your inbox.");
+    }
+  }
+
+  if (window.location.pathname === "/reset-password") {
+    return <ResetPassword />;
+  }
+
   return (
     <main>
       <h1>Jennly Travel Planner</h1>
 
       {session ? (
-        <div>
-          <h2>Welcome!</h2>
-          <p>Logged in as: {session.user.email}</p>
-          <button onClick={handleLogout}>Log Out</button>
-        </div>
+        <Dashboard
+          email={session.user.email ?? ""}
+          onLogout={handleLogout}
+        />
       ) : (
         <div>
           <h2>{isSignUp ? "Create an Account" : "Log In"}</h2>
@@ -93,14 +117,23 @@ export default function App() {
             </button>
           </form>
 
-          <button onClick={() => {
-            setIsSignUp(!isSignUp);
-            setMessage("");
-          }}>
+          <button
+            type="button"
+            onClick={() => {
+              setIsSignUp(!isSignUp);
+              setMessage("");
+            }}
+          >
             {isSignUp
               ? "Already have an account? Log in"
               : "Need an account? Sign up"}
           </button>
+
+          {!isSignUp && (
+            <button type="button" onClick={handlePasswordReset}>
+              Forgot Password?
+            </button>
+          )}
 
           {message && <p>{message}</p>}
         </div>
