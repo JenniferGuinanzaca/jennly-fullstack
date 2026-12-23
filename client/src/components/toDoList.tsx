@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import type { TripTask } from "../routes/tripTasks";
 import { getTrips } from "../routes/trips";
@@ -9,7 +8,6 @@ import {
   updateTripTask,
   deleteTripTask,
 } from "../routes/tripTasks";
-
 
 export default function ToDoList() {
   const [tasks, setTasks] = useState<TripTask[]>([]);

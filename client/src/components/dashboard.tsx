@@ -3,6 +3,7 @@ import Trips from "./trips";
 import Destinations from "./destinations";
 import Calendar from "./calendar";
 import ToDoList from "./toDoList";
+import Expenses from "./expenses";
 
 type DashboardProps = {
   email: string;
@@ -59,8 +60,7 @@ export default function Dashboard({
         </section>
 
         <section id="expenses">
-          <h2>Expenses</h2>
-          <p>Track your travel spending and budgets.</p>
+          <Expenses />
         </section>
       </main>
     </div>
