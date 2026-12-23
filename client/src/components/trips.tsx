@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Trip } from "../routes/trips";
+import Loading from "./Loading";
 import {
   getTrips,
   addTrip,
@@ -150,7 +151,7 @@ export default function Trips() {
   }
 
   if (loading) {
-    return <p className="loading-message">Loading your trips...</p>;
+    return <Loading />;
   }
 
   return (

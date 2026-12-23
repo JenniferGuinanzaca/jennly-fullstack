@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import type { Expense } from "../routes/expenses";
 import type { Trip } from "../routes/trips";
 import { getTrips } from "../routes/trips";
+import Loading from "./Loading";
 import {
   getExpenses,
   addExpense,
@@ -196,7 +197,7 @@ export default function Expenses() {
   }
 
   if (loading) {
-    return <div className="simple-expenses-loading">Loading expenses...</div>;
+    return <Loading />;
   }
 
   return (

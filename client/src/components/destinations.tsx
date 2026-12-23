@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import Loading from "./Loading";
 import {
   getDestinations,
   addDestination,
@@ -169,7 +170,7 @@ export default function Destinations() {
   }
 
   if (loading) {
-    return <div className="destinations-loading">Loading destinations...</div>;
+    return <Loading />;
   }
 
   return (

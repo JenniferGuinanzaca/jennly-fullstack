@@ -6,6 +6,7 @@ router.use(requireAuth);
 
 router.get('/', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const tripId = Number(req.query.trip_id);
 
   if (!Number.isInteger(tripId) || tripId <= 0) {
@@ -17,6 +18,7 @@ router.get('/', async (req, res) => {
     .from('trip_tasks')
     .select('*')
     .eq('trip_id', tripId)
+    .eq('user_id', userId)
     .order('created_at', { ascending: true });
 
   if (error) {
@@ -29,6 +31,7 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const { trip_id, title, due_date } = req.body;
 
   if (
@@ -47,6 +50,7 @@ router.post('/', async (req, res) => {
     .from('trips')
     .select('id')
     .eq('id', trip_id)
+    .eq('user_id', userId)
     .maybeSingle();
 
   if (tripError) {
@@ -74,7 +78,7 @@ router.post('/', async (req, res) => {
       trip_id,
       title: title.trim(),
       due_date: due_date ?? null,
-      user_id: res.locals.user.id,
+      user_id: userId,
     })
     .select()
     .single();
@@ -89,6 +93,7 @@ router.post('/', async (req, res) => {
 
 router.put('/:id', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const id = Number(req.params.id);
   const { title, due_date, completed } = req.body;
 
@@ -125,6 +130,7 @@ router.put('/:id', async (req, res) => {
       completed,
     })
     .eq('id', id)
+    .eq('user_id', userId)
     .select()
     .maybeSingle();
 
@@ -143,6 +149,7 @@ router.put('/:id', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -154,6 +161,7 @@ router.delete('/:id', async (req, res) => {
     .from('trip_tasks')
     .delete()
     .eq('id', id)
+    .eq('user_id', userId)
     .select()
     .maybeSingle();
 

@@ -76,65 +76,98 @@ export default function App() {
 
   return (
     <main className="app-container">
-
       {session ? (
         <Dashboard
           email={session.user.email ?? ""}
           onLogout={handleLogout}
         />
       ) : (
-        <div>
-          <h2>{isSignUp ? "Create an Account" : "Log In"}</h2>
+        <div className="auth-page">
+          <div className="auth-card">
+            <div className="auth-brand">
+              <div className="auth-logo">J</div>
+              <h1 className="auth-brand-name">jennly</h1>
+              <p className="auth-tagline">
+                YOUR NEXT ADVENTURE AWAITS
+              </p>
+            </div>
 
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void handleAuth();
-            }}
-          >
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
+            <div className="auth-heading">
+              <h1>
+                {isSignUp ? "Create an Account" : "Welcome Back!"}
+              </h1>
+              <p>
+                {isSignUp
+                  ? "Start planning your next adventure."
+                  : "Log in to continue planning your adventures."}
+              </p>
+            </div>
 
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              minLength={6}
-            />
+            <form
+              className="auth-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void handleAuth();
+              }}
+            >
+              <label htmlFor="email">Email Address</label>
+              <input
+                id="email"
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
 
-            <button type="submit">
-              {isSignUp ? "Sign Up" : "Log In"}
-            </button>
-          </form>
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                minLength={6}
+              />
 
-          <button
-            type="button"
-            onClick={() => {
-              setIsSignUp(!isSignUp);
-              setMessage("");
-            }}
-          >
-            {isSignUp
-              ? "Already have an account? Log in"
-              : "Need an account? Sign up"}
-          </button>
+              {!isSignUp && (
+                <button
+                  className="auth-forgot"
+                  type="button"
+                  onClick={handlePasswordReset}
+                >
+                  Forgot Password?
+                </button>
+              )}
 
-          {!isSignUp && (
-            <button type="button" onClick={handlePasswordReset}>
-              Forgot Password?
-            </button>
-          )}
+              <button className="auth-submit" type="submit">
+                {isSignUp ? "Create Account" : "Log In"}
+              </button>
+            </form>
 
-          {message && <p>{message}</p>}
+            {message && (
+              <p className="auth-message">{message}</p>
+            )}
+
+            <div className="auth-switch">
+              <span>
+                {isSignUp
+                  ? "Already have an account?"
+                  : "Don't have an account?"}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSignUp(!isSignUp);
+                  setMessage("");
+                }}
+              >
+                {isSignUp ? "Log in" : "Sign up"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </main>

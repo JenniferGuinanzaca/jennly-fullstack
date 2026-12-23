@@ -6,12 +6,14 @@ router.use(requireAuth);
 
 router.get('/', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const country = req.query.country;
   const tripId = req.query.trip_id;
 
   let query = supabase
     .from('destinations')
-    .select('*');
+    .select('*')
+    .eq('user_id', userId);
 
   if (typeof country === 'string' && country.trim()) {
     query = query.eq('country', country.trim());
@@ -40,6 +42,7 @@ router.get('/', async (req, res) => {
 
 router.get('/:id', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -51,6 +54,7 @@ router.get('/:id', async (req, res) => {
     .from('destinations')
     .select('*')
     .eq('id', id)
+    .eq('user_id', userId)
     .maybeSingle();
 
   if (error) {
@@ -68,6 +72,7 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
 
   if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
     res.status(400).json({ error: 'Request body must be a JSON object.' });
@@ -115,6 +120,7 @@ router.post('/', async (req, res) => {
     .from('trips')
     .select('id')
     .eq('id', trip_id)
+    .eq('user_id', userId)
     .maybeSingle();
 
   if (tripError) {
@@ -137,7 +143,7 @@ router.post('/', async (req, res) => {
       visit_date: visit_date ?? null,
       visited: visited ?? false,
       notes: notes ?? null,
-      user_id: res.locals.user.id
+      user_id: userId
     })
     .select()
     .single();
@@ -152,6 +158,7 @@ router.post('/', async (req, res) => {
 
 router.put('/:id', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -205,6 +212,7 @@ router.put('/:id', async (req, res) => {
     .from('trips')
     .select('id')
     .eq('id', trip_id)
+    .eq('user_id', userId)
     .maybeSingle();
 
   if (tripError) {
@@ -229,6 +237,7 @@ router.put('/:id', async (req, res) => {
       notes: notes ?? null
     })
     .eq('id', id)
+    .eq('user_id', userId)
     .select()
     .maybeSingle();
 
@@ -247,6 +256,7 @@ router.put('/:id', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -258,6 +268,7 @@ router.delete('/:id', async (req, res) => {
     .from('destinations')
     .delete()
     .eq('id', id)
+    .eq('user_id', userId)
     .select()
     .maybeSingle();
 

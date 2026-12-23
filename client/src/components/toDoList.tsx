@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import type { TripTask } from "../routes/tripTasks";
 import type { Trip } from "../routes/trips";
 import { getTrips } from "../routes/trips";
+import Loading from "./Loading";
 import {
   getTripTasks,
   addTripTask,
@@ -189,7 +190,7 @@ export default function ToDoList() {
   }
 
   if (loading) {
-    return <p className="checklist-loading">Loading your tasks...</p>;
+    return <Loading />;
   }
 
   return (

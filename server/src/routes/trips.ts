@@ -6,10 +6,12 @@ router.use(requireAuth);
 
 router.get('/', async (_req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
 
   const { data, error } = await supabase
     .from('trips')
     .select('*')
+    .eq('user_id', userId)
     .order('start_date', { ascending: true });
 
   if (error) {
@@ -22,6 +24,7 @@ router.get('/', async (_req, res) => {
 
 router.post('/', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
 
   const { name, start_date, end_date, budget } = req.body;
 
@@ -58,7 +61,7 @@ router.post('/', async (req, res) => {
       start_date,
       end_date,
       budget: tripBudget,
-      user_id: res.locals.user.id,
+      user_id: userId,
     })
     .select()
     .single();
@@ -73,6 +76,7 @@ router.post('/', async (req, res) => {
 
 router.put('/:id', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -115,6 +119,7 @@ router.put('/:id', async (req, res) => {
       budget,
     })
     .eq('id', id)
+    .eq('user_id', userId)
     .select()
     .maybeSingle();
 
@@ -133,6 +138,7 @@ router.put('/:id', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -144,6 +150,7 @@ router.delete('/:id', async (req, res) => {
     .from('trips')
     .delete()
     .eq('id', id)
+    .eq('user_id', userId)
     .select()
     .maybeSingle();
 

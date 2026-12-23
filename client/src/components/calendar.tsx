@@ -5,6 +5,7 @@ import { getDestinations } from "../routes/destinations";
 import type { Destination } from "../routes/destinations";
 import { getTripTasks } from "../routes/tripTasks";
 import type { TripTask } from "../routes/tripTasks";
+import Loading from "./Loading";
 
 type CalendarEvent = {
   id: string;
@@ -148,11 +149,7 @@ export default function Calendar() {
   });
 
   if (loading) {
-    return (
-      <div className="calendar-loading">
-        Loading your calendar...
-      </div>
-    );
+    return <Loading />;
   }
 
   if (error) {

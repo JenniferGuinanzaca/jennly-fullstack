@@ -6,6 +6,7 @@ import type { Destination } from "../routes/destinations";
 import { getTripTasks } from "../routes/tripTasks";
 import type { TripTask } from "../routes/tripTasks";
 import { getExpenses } from "../routes/expenses";
+import Loading from "./Loading";
 import type { Expense } from "../routes/expenses";
 
 export default function Overview() {
@@ -97,13 +98,8 @@ export default function Overview() {
   }
 
   if (loading) {
-    return (
-      <section className="overview-page">
-        <div className="empty-state">
-          Loading your travel overview...
-        </div>
-      </section>
-    );
+    return
+      <Loading />;
   }
 
   if (error) {

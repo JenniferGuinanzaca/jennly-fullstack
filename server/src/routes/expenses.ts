@@ -6,6 +6,7 @@ router.use(requireAuth);
 
 router.get('/', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const tripId = Number(req.query.trip_id);
 
   if (!Number.isInteger(tripId) || tripId <= 0) {
@@ -17,6 +18,7 @@ router.get('/', async (req, res) => {
     .from('expenses')
     .select('*')
     .eq('trip_id', tripId)
+    .eq('user_id', userId)
     .order('expense_date', { ascending: false });
 
   if (error) {
@@ -29,6 +31,7 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const { trip_id, description, category, amount, expense_date } = req.body;
 
   if (
@@ -69,6 +72,7 @@ router.post('/', async (req, res) => {
     .from('trips')
     .select('id')
     .eq('id', trip_id)
+    .eq('user_id', userId)
     .maybeSingle();
 
   if (tripError) {
@@ -89,7 +93,7 @@ router.post('/', async (req, res) => {
       category: category.trim(),
       amount,
       expense_date: expense_date ?? undefined,
-      user_id: res.locals.user.id,
+      user_id: userId,
     })
     .select()
     .single();
@@ -104,6 +108,7 @@ router.post('/', async (req, res) => {
 
 router.put('/:id', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const id = Number(req.params.id);
   const { description, category, amount, expense_date } = req.body;
 
@@ -152,6 +157,7 @@ router.put('/:id', async (req, res) => {
       expense_date,
     })
     .eq('id', id)
+    .eq('user_id', userId)
     .select()
     .maybeSingle();
 
@@ -170,6 +176,7 @@ router.put('/:id', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   const supabase = res.locals.supabase;
+  const userId = res.locals.user.id;
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -181,6 +188,7 @@ router.delete('/:id', async (req, res) => {
     .from('expenses')
     .delete()
     .eq('id', id)
+    .eq('user_id', userId)
     .select()
     .maybeSingle();
 
