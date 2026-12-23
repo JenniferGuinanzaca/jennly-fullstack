@@ -1,6 +1,8 @@
 import express from 'express';
 import destinationsRouter from './routes/destinations.js';
 import tripsRouter from './routes/trips.js';
+import tripTasksRouter from './routes/tripTasks.js';
+import expensesRouter from './routes/expenses.js';
 import 'dotenv/config';
 import cors from 'cors';
 
@@ -34,6 +36,8 @@ app.get('/', (req, res) => {
 
 app.use('/destinations', destinationsRouter);
 app.use('/trips', tripsRouter);
+app.use('/trip-tasks', tripTasksRouter);
+app.use('/expenses', expensesRouter);
 
 app.use((req, res) => {
     // temp --> console.log('404 HANDLER REACHED:', req.originalUrl);
