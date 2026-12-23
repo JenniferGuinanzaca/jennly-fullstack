@@ -22,6 +22,7 @@ export type Database = {
           destination: string
           id: number
           notes: string | null
+          trip_id: number | null
           user_id: string | null
           visit_date: string | null
           visited: boolean | null
@@ -34,6 +35,7 @@ export type Database = {
           destination: string
           id?: never
           notes?: string | null
+          trip_id?: number | null
           user_id?: string | null
           visit_date?: string | null
           visited?: boolean | null
@@ -45,11 +47,20 @@ export type Database = {
           destination?: string
           id?: never
           notes?: string | null
+          trip_id?: number | null
           user_id?: string | null
           visit_date?: string | null
           visited?: boolean | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "destinations_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       expenses: {
         Row: {

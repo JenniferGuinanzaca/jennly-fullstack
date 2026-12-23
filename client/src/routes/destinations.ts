@@ -5,6 +5,7 @@ export type Destination = {
   destination: string;
   country: string;
   category: string;
+  trip_id: number | null;
   visit_date: string | null;
   visited: boolean;
   notes: string | null;
@@ -28,12 +29,16 @@ async function getAuthHeaders() {
   };
 }
 
-export async function getDestinations(): Promise<Destination[]> {
+export async function getDestinations(
+  tripId?: number
+): Promise<Destination[]> {
   const headers = await getAuthHeaders();
 
-  const response = await fetch(`${API_URL}/destinations`, {
-    headers,
-  });
+  const url = tripId
+    ? `${API_URL}/destinations?trip_id=${tripId}`
+    : `${API_URL}/destinations`;
+
+  const response = await fetch(url, { headers });
 
   if (!response.ok) {
     throw new Error("Failed to load destinations.");
@@ -46,10 +51,11 @@ export async function addDestination(destination: {
   destination: string;
   country: string;
   category: string;
+  trip_id: number;
   visit_date?: string | null;
   visited?: boolean;
-  notes?: string;
-}) {
+  notes?: string | null;
+}): Promise<Destination> {
   const headers = await getAuthHeaders();
 
   const response = await fetch(`${API_URL}/destinations`, {
@@ -71,11 +77,12 @@ export async function updateDestination(
     destination: string;
     country: string;
     category: string;
+    trip_id: number;
     visit_date?: string | null;
     visited?: boolean;
-    notes?: string;
+    notes?: string | null;
   }
-) {
+): Promise<Destination> {
   const headers = await getAuthHeaders();
 
   const response = await fetch(`${API_URL}/destinations/${id}`, {
@@ -91,7 +98,9 @@ export async function updateDestination(
   return response.json();
 }
 
-export async function deleteDestination(id: number) {
+export async function deleteDestination(
+  id: number
+): Promise<{ message: string }> {
   const headers = await getAuthHeaders();
 
   const response = await fetch(`${API_URL}/destinations/${id}`, {

@@ -7,13 +7,25 @@ router.use(requireAuth);
 router.get('/', async (req, res) => {
   const supabase = res.locals.supabase;
   const country = req.query.country;
+  const tripId = req.query.trip_id;
 
   let query = supabase
     .from('destinations')
     .select('*');
 
-   if (typeof country === 'string' && country.trim()) {
+  if (typeof country === 'string' && country.trim()) {
     query = query.eq('country', country.trim());
+  }
+
+  if (typeof tripId === 'string' && tripId.trim()) {
+    const id = Number(tripId);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid trip ID.' });
+      return;
+    }
+
+    query = query.eq('trip_id', id);
   }
 
   const { data, error } = await query;
@@ -27,7 +39,6 @@ router.get('/', async (req, res) => {
 });
 
 router.get('/:id', async (req, res) => {
-  //console.log('GET ONE DESTINATION ROUTE HIT!');
   const supabase = res.locals.supabase;
   const id = Number(req.params.id);
 
@@ -57,32 +68,21 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', async (req, res) => {
   const supabase = res.locals.supabase;
+
   if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
-    res.status(400).json({
-      error: 'Request body must be a JSON object.'
-    });
+    res.status(400).json({ error: 'Request body must be a JSON object.' });
     return;
   }
-  //console.log('POST DESTINATION ROUTE HIT!'); bruh this is so annoying
+
   const {
     destination,
     country,
     category,
+    trip_id,
     visit_date,
     visited,
     notes
   } = req.body;
-
-  if (
-      (visit_date !== undefined && visit_date !== null && typeof visit_date !== 'string') ||
-      (visited !== undefined && typeof visited !== 'boolean') ||
-      (notes !== undefined && notes !== null && typeof notes !== 'string')
-    ){
-      res.status(400).json({
-        error: 'Invalid fields. Check visit_date, visited, and notes.'
-      });
-      return;
-    }
 
   if (
     typeof destination !== 'string' || !destination.trim() ||
@@ -95,15 +95,48 @@ router.post('/', async (req, res) => {
     return;
   }
 
+  if (!Number.isInteger(trip_id) || trip_id <= 0) {
+    res.status(400).json({ error: 'A valid trip ID is required.' });
+    return;
+  }
+
+  if (
+    (visit_date !== undefined && visit_date !== null && typeof visit_date !== 'string') ||
+    (visited !== undefined && typeof visited !== 'boolean') ||
+    (notes !== undefined && notes !== null && typeof notes !== 'string')
+  ) {
+    res.status(400).json({
+      error: 'Invalid fields. Check visit_date, visited, and notes.'
+    });
+    return;
+  }
+
+  const { data: trip, error: tripError } = await supabase
+    .from('trips')
+    .select('id')
+    .eq('id', trip_id)
+    .maybeSingle();
+
+  if (tripError) {
+    res.status(500).json({ error: tripError.message });
+    return;
+  }
+
+  if (!trip) {
+    res.status(404).json({ error: 'Trip not found.' });
+    return;
+  }
+
   const { data, error } = await supabase
     .from('destinations')
     .insert({
       destination: destination.trim(),
       country: country.trim(),
       category: category.trim(),
-      visit_date,
-      visited,
-      notes,
+      trip_id,
+      visit_date: visit_date ?? null,
+      visited: visited ?? false,
+      notes: notes ?? null,
       user_id: res.locals.user.id
     })
     .select()
@@ -119,13 +152,6 @@ router.post('/', async (req, res) => {
 
 router.put('/:id', async (req, res) => {
   const supabase = res.locals.supabase;
-  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
-    res.status(400).json({
-      error: 'Request body must be a JSON object.'
-    });
-    return;
-  }
- //console.log('PUT destination ID:', id);
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -133,25 +159,20 @@ router.put('/:id', async (req, res) => {
     return;
   }
 
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+    res.status(400).json({ error: 'Request body must be a JSON object.' });
+    return;
+  }
+
   const {
     destination,
     country,
     category,
+    trip_id,
     visit_date,
     visited,
     notes
   } = req.body;
-
-    if (
-    (visit_date !== undefined && visit_date !== null && typeof visit_date !== 'string') ||
-    (visited !== undefined && typeof visited !== 'boolean') ||
-    (notes !== undefined && notes !== null && typeof notes !== 'string')
-  ) {
-    res.status(400).json({
-      error: 'Invalid fields. Check visit_date, visited, and notes.'
-    });
-    return;
-  }
 
   if (
     typeof destination !== 'string' || !destination.trim() ||
@@ -164,15 +185,48 @@ router.put('/:id', async (req, res) => {
     return;
   }
 
+  if (!Number.isInteger(trip_id) || trip_id <= 0) {
+    res.status(400).json({ error: 'A valid trip ID is required.' });
+    return;
+  }
+
+  if (
+    (visit_date !== undefined && visit_date !== null && typeof visit_date !== 'string') ||
+    (visited !== undefined && typeof visited !== 'boolean') ||
+    (notes !== undefined && notes !== null && typeof notes !== 'string')
+  ) {
+    res.status(400).json({
+      error: 'Invalid fields. Check visit_date, visited, and notes.'
+    });
+    return;
+  }
+
+  const { data: trip, error: tripError } = await supabase
+    .from('trips')
+    .select('id')
+    .eq('id', trip_id)
+    .maybeSingle();
+
+  if (tripError) {
+    res.status(500).json({ error: tripError.message });
+    return;
+  }
+
+  if (!trip) {
+    res.status(404).json({ error: 'Trip not found.' });
+    return;
+  }
+
   const { data, error } = await supabase
     .from('destinations')
     .update({
       destination: destination.trim(),
       country: country.trim(),
       category: category.trim(),
-      visit_date,
-      visited,
-      notes
+      trip_id,
+      visit_date: visit_date ?? null,
+      visited: visited ?? false,
+      notes: notes ?? null
     })
     .eq('id', id)
     .select()
