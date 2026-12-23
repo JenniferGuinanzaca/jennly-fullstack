@@ -1,6 +1,8 @@
 import Overview from "./overview";
 import Trips from "./trips";
 import Destinations from "./destinations";
+import Calendar from "./calendar";
+import ToDoList from "./toDoList";
 
 type DashboardProps = {
   email: string;
@@ -49,13 +51,11 @@ export default function Dashboard({
         </section>
 
         <section id="calendar">
-          <h2>Calendar</h2>
-          <p>Your travel dates and deadlines will appear here.</p>
+          <Calendar />
         </section>
 
         <section id="tasks">
-          <h2>To-do List</h2>
-          <p>Keep track of everything you need to do before your trips.</p>
+          <ToDoList />
         </section>
 
         <section id="expenses">

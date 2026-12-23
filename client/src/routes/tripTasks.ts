@@ -65,6 +65,7 @@ export async function addTripTask(task: {
 export async function updateTripTask(
   id: number,
   task: {
+    trip_id: number;
     title: string;
     due_date?: string | null;
     completed: boolean;
