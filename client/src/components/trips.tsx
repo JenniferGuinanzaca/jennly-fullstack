@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
+import type { Trip } from "../routes/trips";
 import {
   getTrips,
   addTrip,
   updateTrip,
   deleteTrip,
 } from "../routes/trips";
-import type { Trip } from "../routes/trips";
 
 export default function Trips() {
   const [trips, setTrips] = useState<Trip[]>([]);
@@ -27,7 +27,9 @@ export default function Trips() {
       const data = await getTrips();
       setTrips(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load trips.");
+      setError(
+        err instanceof Error ? err.message : "Failed to load trips."
+      );
     } finally {
       setLoading(false);
     }
@@ -46,6 +48,13 @@ export default function Trips() {
     setShowForm(false);
   }
 
+  function openNewTripForm() {
+    resetForm();
+    setError("");
+    setMessage("");
+    setShowForm(true);
+  }
+
   function handleEdit(trip: Trip) {
     setEditingTrip(trip);
     setName(trip.name);
@@ -53,10 +62,13 @@ export default function Trips() {
     setEndDate(trip.end_date);
     setBudget(String(trip.budget));
     setShowForm(true);
+    setError("");
     setMessage("");
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
     setError("");
     setMessage("");
@@ -85,12 +97,16 @@ export default function Trips() {
       resetForm();
       await loadTrips();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(
+        err instanceof Error ? err.message : "Something went wrong."
+      );
     }
   }
 
   async function handleDelete(id: number) {
-    const confirmed = window.confirm("Are you sure you want to delete this trip?");
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this trip?"
+    );
 
     if (!confirmed) return;
 
@@ -101,121 +117,239 @@ export default function Trips() {
       setMessage("Trip deleted successfully!");
       await loadTrips();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete trip.");
+      setError(
+        err instanceof Error ? err.message : "Failed to delete trip."
+      );
     }
   }
 
+  function formatDate(date: string) {
+    return new Date(`${date}T12:00:00`).toLocaleDateString(
+      "en-US",
+      {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }
+    );
+  }
+
+  function formatBudget(amount: number) {
+    return Number(amount).toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+    });
+  }
+
+  function getTripStatus(trip: Trip) {
+    const today = new Date().toISOString().split("T")[0];
+
+    if (trip.end_date < today) return "Completed";
+    if (trip.start_date > today) return "Upcoming";
+    return "In progress";
+  }
+
   if (loading) {
-    return <p>Loading your trips...</p>;
+    return <p className="loading-message">Loading your trips...</p>;
   }
 
   return (
-    <section id="trips">
-      <h2>My Trips</h2>
-      <p>Plan your next adventure and keep all your trips organized.</p>
+    <section className="trips-page">
+      <div className="trips-heading">
+        <div>
+          <p className="trips-description">
+            Plan your next adventure and keep all your trips organized.
+          </p>
+        </div>
 
-      <button
-        type="button"
-        onClick={() => {
-          setEditingTrip(null);
-          setName("");
-          setStartDate("");
-          setEndDate("");
-          setBudget("0");
-          setShowForm(!showForm);
-          setError("");
-          setMessage("");
-        }}
-      >
-        {showForm ? "Cancel" : "+ Add Trip"}
-      </button>
+        <button
+          type="button"
+          className="primary-button"
+          onClick={openNewTripForm}
+        >
+          + Add Trip
+        </button>
+      </div>
 
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+      {error && (
+        <p className="error-message" role="alert">
+          {error}
+        </p>
+      )}
+
+      {message && (
+        <p className="success-message" role="status">
+          {message}
+        </p>
+      )}
 
       {showForm && (
-        <form onSubmit={handleSubmit}>
-          <h3>{editingTrip ? "Edit Trip" : "Create a New Trip"}</h3>
+        <div className="form-card trip-form-card">
+          <div className="trip-form-heading">
+            <div>
+              <h2>{editingTrip ? "Edit your trip" : "Plan a new trip"}</h2>
+              <p>Fill in the details of your adventure.</p>
+            </div>
 
-          <label htmlFor="trip-name">Trip Name</label>
-          <input
-            id="trip-name"
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Example: Summer in Italy"
-            required
-          />
+            <button
+              type="button"
+              className="trip-close-button"
+              aria-label="Close form"
+              onClick={resetForm}
+            >
+              ×
+            </button>
+          </div>
 
-          <label htmlFor="start-date">Start Date</label>
-          <input
-            id="start-date"
-            type="date"
-            value={startDate}
-            onChange={(event) => setStartDate(event.target.value)}
-            required
-          />
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
+              <div className="form-field form-field-full">
+                <label htmlFor="trip-name">Trip name</label>
+                <input
+                  id="trip-name"
+                  type="text"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="e.g. Summer in Italy"
+                  required
+                />
+              </div>
 
-          <label htmlFor="end-date">End Date</label>
-          <input
-            id="end-date"
-            type="date"
-            value={endDate}
-            onChange={(event) => setEndDate(event.target.value)}
-            min={startDate || undefined}
-            required
-          />
+              <div className="form-field">
+                <label htmlFor="start-date">Start date</label>
+                <input
+                  id="start-date"
+                  type="date"
+                  value={startDate}
+                  onChange={(event) => setStartDate(event.target.value)}
+                  required
+                />
+              </div>
 
-          <label htmlFor="trip-budget">Budget ($)</label>
-          <input
-            id="trip-budget"
-            type="number"
-            min="0"
-            step="0.01"
-            value={budget}
-            onChange={(event) => setBudget(event.target.value)}
-            required
-          />
+              <div className="form-field">
+                <label htmlFor="end-date">End date</label>
+                <input
+                  id="end-date"
+                  type="date"
+                  value={endDate}
+                  onChange={(event) => setEndDate(event.target.value)}
+                  min={startDate || undefined}
+                  required
+                />
+              </div>
 
-          <button type="submit">
-            {editingTrip ? "Save Changes" : "Create Trip"}
-          </button>
+              <div className="form-field form-field-full">
+                <label htmlFor="trip-budget">Estimated budget ($)</label>
+                <input
+                  id="trip-budget"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={budget}
+                  onChange={(event) => setBudget(event.target.value)}
+                  placeholder="e.g. 1500"
+                  required
+                />
+              </div>
+            </div>
 
-          <button type="button" onClick={resetForm}>
-            Cancel
-          </button>
-        </form>
+            <div className="form-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={resetForm}
+              >
+                Cancel
+              </button>
+
+              <button type="submit" className="primary-button">
+                {editingTrip ? "Save Changes" : "Create Trip"}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
 
       {trips.length === 0 ? (
-        <p>You haven't planned any trips yet. Add your first adventure!</p>
+        <div className="trips-empty">
+          <div className="trips-empty-icon">✈</div>
+          <h2>Your next adventure starts here</h2>
+          <p>
+            You haven't planned any trips yet. Create your first trip
+            to get started.
+          </p>
+
+          <button
+            type="button"
+            className="primary-button"
+            onClick={openNewTripForm}
+          >
+            + Plan a Trip
+          </button>
+        </div>
       ) : (
-        <div>
-          {trips.map((trip) => (
-            <article key={trip.id}>
-              <h3>{trip.name}</h3>
+        <div className="trips-grid">
+          {trips.map((trip) => {
+            const status = getTripStatus(trip);
 
-              <p>
-                {trip.start_date} – {trip.end_date}
-              </p>
+            return (
+              <article className="trip-card" key={trip.id}>
+                <div className="trip-card-banner">
+                  <span className="trip-card-plane">✈</span>
 
-              <p>
-                Budget:{" "}
-                {Number(trip.budget).toLocaleString("en-US", {
-                  style: "currency",
-                  currency: "USD",
-                })}
-              </p>
+                  <span
+                    className={`trip-status trip-status-${status
+                      .toLowerCase()
+                      .replace(" ", "-")}`}
+                  >
+                    {status}
+                  </span>
+                </div>
 
-              <button type="button" onClick={() => handleEdit(trip)}>
-                Edit
-              </button>
+                <div className="trip-card-content">
+                  <h2>{trip.name}</h2>
 
-              <button type="button" onClick={() => handleDelete(trip.id)}>
-                Delete
-              </button>
-            </article>
-          ))}
+                  <div className="trip-card-detail">
+                    <span className="trip-detail-icon">▦</span>
+                    <span>
+                      {formatDate(trip.start_date)}
+                      <span className="trip-date-separator"> — </span>
+                      {formatDate(trip.end_date)}
+                    </span>
+                  </div>
+
+                  <div className="trip-card-budget">
+                    <div>
+                      <span className="trip-budget-label">
+                        Planned budget
+                      </span>
+                      <strong>{formatBudget(trip.budget)}</strong>
+                    </div>
+
+                    <span className="trip-budget-icon">$</span>
+                  </div>
+
+                  <div className="trip-card-actions">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => handleEdit(trip)}
+                    >
+                      Edit trip
+                    </button>
+
+                    <button
+                      type="button"
+                      className="danger-button"
+                      onClick={() => void handleDelete(trip.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </section>

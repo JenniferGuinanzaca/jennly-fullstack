@@ -75,8 +75,7 @@ export default function App() {
   }
 
   return (
-    <main>
-      <h1>Jennly Travel Planner</h1>
+    <main className="app-container">
 
       {session ? (
         <Dashboard

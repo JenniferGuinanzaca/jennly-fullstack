@@ -27,9 +27,7 @@ export default function ResetPassword() {
 
     setLoading(true);
 
-    const { error } = await supabase.auth.updateUser({
-      password,
-    });
+    const { error } = await supabase.auth.updateUser({ password });
 
     if (error) {
       setMessage(error.message);
@@ -38,7 +36,6 @@ export default function ResetPassword() {
     }
 
     const { error: logoutError } = await supabase.auth.signOut();
-
     setLoading(false);
 
     if (logoutError) {
@@ -56,53 +53,64 @@ export default function ResetPassword() {
     );
   }
 
-  function goToLogin() {
-    window.location.href = "/";
-  }
-
   return (
-    <main>
-      <h1>Reset Your Password</h1>
+    <main className="reset-page">
+      <div className="reset-card">
+        <div className="auth-mobile-brand">
+          <span className="brand-mark">j.</span>
+          <span>jennly</span>
+        </div>
 
-      <p>
-        {passwordUpdated
-          ? "Your password has been successfully changed."
-          : "Enter your new password below."}
-      </p>
+        <span className="eyebrow">ACCOUNT SECURITY</span>
+        <h1>Reset your password</h1>
+        <p className="reset-description">
+          {passwordUpdated
+            ? "Your password has been successfully changed."
+            : "Choose a new password for your Jennly account."}
+        </p>
 
-      {!passwordUpdated && (
-        <form onSubmit={handlePasswordUpdate}>
-          <label htmlFor="new-password">New Password</label>
-          <input
-            id="new-password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            minLength={6}
-            required
-          />
+        {!passwordUpdated && (
+          <form onSubmit={handlePasswordUpdate}>
+            <label htmlFor="new-password">New password</label>
+            <input
+              id="new-password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              minLength={6}
+              autoComplete="new-password"
+              required
+            />
 
-          <label htmlFor="confirm-password">Confirm New Password</label>
-          <input
-            id="confirm-password"
-            type="password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            minLength={6}
-            required
-          />
+            <label htmlFor="confirm-password">Confirm new password</label>
+            <input
+              id="confirm-password"
+              type="password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              minLength={6}
+              autoComplete="new-password"
+              required
+            />
 
-          <button type="submit" disabled={loading}>
-                {loading ? "Updating..." : "Update Password"}
-          </button>
-        </form>
-      )}
+            <button className="primary-button" type="submit" disabled={loading}>
+              {loading ? "Updating..." : "Update password"}
+            </button>
+          </form>
+        )}
 
-      {message && <p>{message}</p>}
+        {message && <p className="notice-message">{message}</p>}
 
-      <button type="button" onClick={goToLogin}>
-            Back to Login
-      </button>
+        <button
+          className="reset-back-button"
+          type="button"
+          onClick={() => {
+            window.location.href = "/";
+          }}
+        >
+          Back to login
+        </button>
+      </div>
     </main>
   );
 }

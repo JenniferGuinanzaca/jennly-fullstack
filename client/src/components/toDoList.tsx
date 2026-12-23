@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import type { TripTask } from "../routes/tripTasks";
-import { getTrips } from "../routes/trips";
 import type { Trip } from "../routes/trips";
+import { getTrips } from "../routes/trips";
 import {
   getTripTasks,
   addTripTask,
@@ -14,33 +15,26 @@ export default function ToDoList() {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState<TripTask | null>(null);
 
-  const [tripId, setTripId] = useState("");
   const [title, setTitle] = useState("");
+  const [tripId, setTripId] = useState("");
   const [dueDate, setDueDate] = useState("");
-  const [completed, setCompleted] = useState(false);
 
   async function loadData() {
     try {
       setError("");
-
       const tripData = await getTrips();
-
-      const taskResults = await Promise.all(
+      const results = await Promise.all(
         tripData.map((trip) => getTripTasks(trip.id))
       );
 
       setTrips(tripData);
-      setTasks(taskResults.flat());
+      setTasks(results.flat());
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong loading tasks."
+        err instanceof Error ? err.message : "Could not load tasks."
       );
     } finally {
       setLoading(false);
@@ -52,32 +46,28 @@ export default function ToDoList() {
   }, []);
 
   function resetForm() {
-    setTripId("");
     setTitle("");
+    setTripId("");
     setDueDate("");
-    setCompleted(false);
     setEditingTask(null);
     setShowForm(false);
   }
 
-  function startEditing(task: TripTask) {
+  function editTask(task: TripTask) {
     setEditingTask(task);
-    setTripId(task.trip_id.toString());
     setTitle(task.title);
+    setTripId(String(task.trip_id));
     setDueDate(task.due_date ?? "");
-    setCompleted(task.completed);
     setShowForm(true);
-    setMessage("");
     setError("");
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    setMessage("");
 
     if (!tripId) {
-      setError("Please choose a trip.");
+      setError("Please select a trip.");
       return;
     }
 
@@ -86,29 +76,25 @@ export default function ToDoList() {
         trip_id: Number(tripId),
         title: title.trim(),
         due_date: dueDate || null,
-        completed,
+        completed: editingTask?.completed ?? false,
       };
 
       if (editingTask) {
         await updateTripTask(editingTask.id, taskData);
-        setMessage("Task updated successfully!");
       } else {
         await addTripTask(taskData);
-        setMessage("Task added successfully!");
       }
 
       resetForm();
       await loadData();
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong saving the task."
+        err instanceof Error ? err.message : "Could not save task."
       );
     }
   }
 
-  async function toggleCompleted(task: TripTask) {
+  async function toggleTask(task: TripTask) {
     try {
       await updateTripTask(task.id, {
         trip_id: task.trip_id,
@@ -120,167 +106,206 @@ export default function ToDoList() {
       await loadData();
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong updating the task."
+        err instanceof Error ? err.message : "Could not update task."
       );
     }
   }
 
-  async function handleDelete(id: number) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this task?"
-    );
-
-    if (!confirmed) return;
+  async function removeTask(id: number) {
+    if (!window.confirm("Delete this task?")) return;
 
     try {
-      setError("");
-      setMessage("");
-
       await deleteTripTask(id);
-      setMessage("Task deleted successfully!");
-
       await loadData();
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong deleting the task."
+        err instanceof Error ? err.message : "Could not delete task."
       );
     }
   }
 
+  function getTripName(id: number) {
+    return trips.find((trip) => trip.id === id)?.name ?? "My trip";
+  }
+
+  function formatDate(date: string | null) {
+    if (!date) return "No due date";
+
+    return new Date(`${date}T12:00:00`).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  const pendingTasks = tasks.filter((task) => !task.completed);
+  const completedTasks = tasks.filter((task) => task.completed);
+
+  function renderTask(task: TripTask) {
+    return (
+      <article className="checklist-row" key={task.id}>
+        <button
+          type="button"
+          className={`checklist-check ${
+            task.completed ? "is-checked" : ""
+          }`}
+          onClick={() => void toggleTask(task)}
+          aria-label={
+            task.completed ? "Mark task incomplete" : "Complete task"
+          }
+        >
+          {task.completed ? "✓" : ""}
+        </button>
+
+        <div className="checklist-task-content">
+          <span className={task.completed ? "task-done" : ""}>
+            {task.title}
+          </span>
+          <small>
+            {getTripName(task.trip_id)}
+            {task.due_date && ` · ${formatDate(task.due_date)}`}
+          </small>
+        </div>
+
+        <div className="checklist-actions">
+          <button
+            type="button"
+            onClick={() => editTask(task)}
+            aria-label="Edit task"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={() => void removeTask(task.id)}
+            aria-label="Delete task"
+            className="checklist-delete"
+          >
+            Delete
+          </button>
+        </div>
+      </article>
+    );
+  }
+
   if (loading) {
-    return <p>Loading your to-do list...</p>;
+    return <p className="checklist-loading">Loading your tasks...</p>;
   }
 
   return (
-    <section>
-      <h2>My To-do List</h2>
-      <p>Keep track of everything you need to do before your trips.</p>
+    <section className="checklist-page">
+      <div className="checklist-header">
+        <div>
+          <p className="checklist-eyebrow">STAY ON TRACK</p>
+          <p className="checklist-subtitle">
+            All the little things to get done before your adventures.
+          </p>
+        </div>
 
-      <button
-        type="button"
-        onClick={() => {
-          resetForm();
-          setShowForm(true);
-          setMessage("");
-          setError("");
-        }}
-      >
-        + Add Task
-      </button>
+        <button
+          type="button"
+          className="checklist-add-button"
+          onClick={() => {
+            resetForm();
+            setShowForm(true);
+          }}
+        >
+          + Add task
+        </button>
+      </div>
 
-      {message && <p>{message}</p>}
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="error-message" role="alert">{error}</p>}
 
       {showForm && (
-        <form onSubmit={handleSubmit}>
-          <h3>{editingTask ? "Edit Task" : "Add a Task"}</h3>
+        <form className="checklist-form" onSubmit={handleSubmit}>
+          <div className="checklist-form-heading">
+            <h3>{editingTask ? "Edit task" : "New task"}</h3>
+            <button type="button" onClick={resetForm}>✕</button>
+          </div>
 
-          <label htmlFor="taskTitle">Task</label>
+          <label htmlFor="checklist-title">What needs to get done?</label>
           <input
-            id="taskTitle"
+            id="checklist-title"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder="e.g. Book flights"
+            placeholder="e.g. Book my flights"
             required
           />
 
-          <label htmlFor="taskTrip">Trip</label>
-          <select
-            id="taskTrip"
-            value={tripId}
-            onChange={(event) => setTripId(event.target.value)}
-            required
-          >
-            <option value="">Choose a trip</option>
-            {trips.map((trip) => (
-              <option key={trip.id} value={trip.id}>
-                {trip.name}
-              </option>
-            ))}
-          </select>
+          <div className="checklist-form-grid">
+            <div>
+              <label htmlFor="checklist-trip">Trip</label>
+              <select
+                id="checklist-trip"
+                value={tripId}
+                onChange={(event) => setTripId(event.target.value)}
+                required
+              >
+                <option value="">Choose a trip</option>
+                {trips.map((trip) => (
+                  <option key={trip.id} value={trip.id}>
+                    {trip.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <label htmlFor="taskDueDate">Due Date</label>
-          <input
-            id="taskDueDate"
-            type="date"
-            value={dueDate}
-            onChange={(event) => setDueDate(event.target.value)}
-          />
+            <div>
+              <label htmlFor="checklist-date">Due date</label>
+              <input
+                id="checklist-date"
+                type="date"
+                value={dueDate}
+                onChange={(event) => setDueDate(event.target.value)}
+              />
+            </div>
+          </div>
 
-          <label>
-            <input
-              type="checkbox"
-              checked={completed}
-              onChange={(event) => setCompleted(event.target.checked)}
-            />
-            Completed
-          </label>
-
-          <button type="submit">
-            {editingTask ? "Save Changes" : "Add Task"}
-          </button>
-
-          <button type="button" onClick={resetForm}>
-            Cancel
-          </button>
+          <div className="checklist-form-actions">
+            <button type="button" onClick={resetForm}>
+              Cancel
+            </button>
+            <button type="submit" className="checklist-save-button">
+              {editingTask ? "Save changes" : "Add task"}
+            </button>
+          </div>
         </form>
       )}
 
-      {tasks.length === 0 ? (
-        <p>You haven't added any tasks yet.</p>
-      ) : (
-        <div>
-          {tasks.map((task) => {
-            const trip = trips.find(
-              (item) => item.id === task.trip_id
-            );
+      <div className="checklist-summary">
+        <span>{pendingTasks.length} tasks left</span>
+        <span>{completedTasks.length} completed</span>
+      </div>
 
-            return (
-              <article key={task.id}>
-                <h3>
-                  {task.completed ? "✓ " : ""}
-                  {task.title}
-                </h3>
+      <div className="checklist-section">
+        <h3>To do <span>{pendingTasks.length}</span></h3>
 
-                <p>Trip: {trip?.name ?? "Unknown trip"}</p>
+        {pendingTasks.length > 0 ? (
+          <div className="checklist-list">
+            {pendingTasks.map(renderTask)}
+          </div>
+        ) : (
+          <div className="checklist-empty">
+            <span>✧</span>
+            <p>You're all caught up!</p>
+            <small>Add a task whenever something comes up.</small>
+          </div>
+        )}
+      </div>
 
-                <p>
-                  Due date: {task.due_date || "No due date"}
-                </p>
+      <div className="checklist-section completed-section">
+        <h3>Completed <span>{completedTasks.length}</span></h3>
 
-                <p>
-                  Status: {task.completed ? "Completed" : "To do"}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => void toggleCompleted(task)}
-                >
-                  {task.completed ? "Mark Incomplete" : "Mark Complete"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => startEditing(task)}
-                >
-                  Edit
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => void handleDelete(task.id)}
-                >
-                  Delete
-                </button>
-              </article>
-            );
-          })}
-        </div>
-      )}
+        {completedTasks.length > 0 ? (
+          <div className="checklist-list">
+            {completedTasks.map(renderTask)}
+          </div>
+        ) : (
+          <p className="checklist-no-completed">
+            Tasks you finish will show up here.
+          </p>
+        )}
+      </div>
     </section>
   );
 }
