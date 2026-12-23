@@ -1,5 +1,6 @@
 import Overview from "./overview";
 import Trips from "./trips";
+import Destinations from "./destinations";
 
 type DashboardProps = {
   email: string;
@@ -44,8 +45,7 @@ export default function Dashboard({
         </section>
 
         <section id="destinations">
-          <h2>Destinations</h2>
-          <p>Keep track of the places you want to explore.</p>
+          <Destinations />
         </section>
 
         <section id="calendar">
